@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>坛中岁月 · Tan Zhong — 把时间封进坛里的 Minecraft Fabric 模组</title>
+<meta name="description" content="坛中岁月（Tan Zhong）是适用于 Minecraft Java 1.20.1 / Fabric 的原创内容模组：种菜、封坛、按游戏日熟成、开坛、留卤、再封，用老卤把家常渍物养成传家宝。">
+<style>
+  :root{
+    --bg:#f7edda; --bg2:#f0e0c3; --ink:#2b2118; --muted:#756150;
+    --forest:#1d332a; --forest2:#27483a; --leaf:#6fa84e; --leaf2:#a8d06a; --leaf-dark:#3e6b32;
+    --clay:#c97845; --clay2:#e0a070; --clay-dark:#8a4b2a;
+    --gold:#f2c14e; --gold-dark:#c38f27; --cream:#fff8e8; --paper:#fffdf6;
+    --sky:#9fd6cf; --purple:#150b19; --red:#c94f45;
+    --shadow:0 6px 0 rgba(43,33,24,.18);
+    --pixel:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+    --mono:"JetBrains Mono","SFMono-Regular","Consolas","Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:86px}
+  code{font-family:var(--mono); font-size:.9em; background:rgba(43,33,24,.08); padding:1px 4px; border:1px solid rgba(43,33,24,.12)}
+  body{
+    margin:0; color:var(--ink); font-family:var(--pixel); background:var(--bg);
+    background-image:
+      radial-gradient(rgba(43,33,24,.055) 1.2px, transparent 1.2px),
+      linear-gradient(180deg,#fbf2e2 0%, #f5e7cf 100%);
+    background-size:18px 18px, 100% 100%;
+    line-height:1.7; overflow-x:hidden;
+  }
+  img{image-rendering:pixelated; -ms-interpolation-mode:nearest-neighbor}
+  a{color:inherit; text-decoration:none}
+  .wrap{width:min(1160px, calc(100% - 40px)); margin:0 auto}
+  .mono{font-family:var(--mono); letter-spacing:.06em}
+  .sprite{width:64px; height:64px; image-rendering:pixelated; display:block; flex:none}
+  .sprite.big{width:128px; height:128px}
+  .sprite.sm{width:36px; height:36px}
+
+  /* ---------- pixel chrome ---------- */
+  .pixel-card{
+    background:var(--paper); border:4px solid var(--ink);
+    box-shadow:var(--shadow), inset 0 0 0 3px #fffdf3;
+    position:relative;
+  }
+  .pixel-card.dark{
+    background:linear-gradient(180deg,#27483a,#1b3027); color:#f4ecd8;
+    border-color:#101b16; box-shadow:0 6px 0 rgba(16,27,22,.35), inset 0 0 0 3px rgba(255,255,255,.08);
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; padding:5px 12px 4px;
+    background:var(--ink); color:var(--gold); border:3px solid #0e0a07;
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    box-shadow:3px 3px 0 rgba(43,33,24,.22);
+  }
+  .eyebrow.light{background:#fff3d2; color:var(--clay-dark); border-color:var(--ink)}
+  .section{padding:84px 0; position:relative}
+  .section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:34px; flex-wrap:wrap}
+  .section-head h2{
+    margin:12px 0 0; font-size:clamp(28px,4vw,44px); line-height:1.18; font-weight:900;
+    letter-spacing:.02em; text-shadow:0 3px 0 rgba(43,33,24,.12);
+  }
+  .section-head p{margin:0; max-width:520px; color:var(--muted); font-size:15px}
+  .section-head.on-dark p{color:#c7d8c9}
+  .accent{color:var(--clay-dark)}
+  .hl{background:linear-gradient(transparent 58%, rgba(242,193,78,.65) 58%); padding:0 2px}
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(247,237,218,.92); backdrop-filter:blur(8px);
+    border-bottom:4px solid var(--ink);
+  }
+  .nav-inner{display:flex; align-items:center; gap:20px; height:72px}
+  .brand{display:flex; align-items:center; gap:11px; font-weight:900; font-size:19px; letter-spacing:.04em; white-space:nowrap}
+  .brand img{width:40px; height:40px; image-rendering:pixelated; border:3px solid var(--ink); box-shadow:2px 2px 0 rgba(43,33,24,.25)}
+  .brand small{display:block; font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--clay-dark); font-weight:700; line-height:1}
+  .nav-links{display:flex; gap:4px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end}
+  .nav-links a{
+    padding:7px 11px; font-size:13.5px; font-weight:700; color:#4b3b2e; border:2px solid transparent; border-radius:0;
+  }
+  .nav-links a:hover{background:#fff4d9; border-color:var(--ink); color:var(--ink)}
+  .nav-cta{
+    display:inline-flex; align-items:center; gap:7px; padding:9px 15px; background:var(--leaf); color:#102417;
+    font-weight:900; font-size:13.5px; border:3px solid var(--ink); box-shadow:0 4px 0 var(--leaf-dark);
+    white-space:nowrap; transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .nav-cta:hover{transform:translateY(-1px); box-shadow:0 5px 0 var(--leaf-dark)}
+  .nav-cta:active{transform:translateY(3px); box-shadow:0 1px 0 var(--leaf-dark)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    padding:14px 22px; font-weight:900; font-size:15.5px; border:4px solid var(--ink);
+    cursor:pointer; font-family:var(--pixel); transition:transform .1s ease, box-shadow .1s ease;
+    box-shadow:0 6px 0 var(--ink); user-select:none;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 0 var(--ink)}
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 var(--ink)}
+  .btn.primary{background:var(--clay); color:#fff9ee; box-shadow:0 6px 0 #6c351c; border-color:#2a1910}
+  .btn.primary:hover{box-shadow:0 8px 0 #6c351c}
+  .btn.primary:active{box-shadow:0 2px 0 #6c351c}
+  .btn.green{background:var(--leaf2); color:#12260f; box-shadow:0 6px 0 var(--leaf-dark)}
+  .btn.green:hover{box-shadow:0 8px 0 var(--leaf-dark)}
+  .btn.green:active{box-shadow:0 2px 0 var(--leaf-dark)}
+  .btn.ghost{background:#fff8e8; color:var(--ink); box-shadow:0 6px 0 rgba(43,33,24,.45)}
+  .btn.sm{padding:9px 15px; font-size:13.5px; border-width:3px; box-shadow:0 4px 0 var(--ink)}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; overflow:hidden; padding:72px 0 92px;
+    background:
+      linear-gradient(180deg, rgba(159,214,207,.38) 0%, rgba(247,237,218,0) 58%),
+      transparent;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(43,33,24,.045) 1.5px, transparent 1.5px);
+    background-size:22px 22px;
+  }
+  .cloud{position:absolute; background:#fffaf0; border:4px solid var(--ink); opacity:.85; box-shadow:0 4px 0 rgba(43,33,24,.12)}
+  .cloud.c1{width:118px; height:34px; top:74px; left:4%; animation:drift 26s linear infinite}
+  .cloud.c2{width:82px; height:26px; top:150px; right:6%; animation:drift 34s linear infinite reverse}
+  .cloud::before,.cloud::after{content:""; position:absolute; background:inherit; border:4px solid var(--ink); border-bottom:none}
+  .cloud::before{width:44px; height:24px; left:14px; top:-25px}
+  .cloud::after{width:30px; height:18px; left:52px; top:-19px}
+  @keyframes drift{0%{transform:translateX(-18px)}50%{transform:translateX(18px)}100%{transform:translateX(-18px)}}
+  .hero-grid{display:grid; grid-template-columns:1.06fr .94fr; gap:40px; align-items:center; position:relative; z-index:2}
+  .hero h1{
+    margin:20px 0 6px; font-size:clamp(54px,8vw,96px); line-height:1.02; font-weight:900; letter-spacing:.04em;
+    color:var(--forest); text-shadow:4px 4px 0 var(--gold), 8px 8px 0 rgba(43,33,24,.16);
+  }
+  .hero h1 .en{display:block; font-family:var(--mono); font-size:clamp(15px,2.2vw,22px); letter-spacing:.32em; color:var(--clay-dark); text-shadow:none; margin-top:15px; font-weight:700}
+  .hero-lead{font-size:19px; line-height:1.75; margin:22px 0 12px; max-width:560px; font-weight:600; color:#3a2c20}
+  .hero-sub{color:var(--muted); margin:0 0 26px; max-width:540px; font-size:15px}
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:28px}
+  .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:580px}
+  .stat{
+    background:#fff8e8; border:3px solid var(--ink); padding:10px 8px 8px; text-align:center;
+    box-shadow:3px 3px 0 rgba(43,33,24,.16);
+  }
+  .stat b{display:block; font-size:23px; line-height:1.1; color:var(--clay-dark); font-weight:900}
+  .stat span{font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.02em}
+
+  /* hero scene */
+  .scene{
+    position:relative; min-height:480px; border:4px solid var(--ink);
+    background:
+      linear-gradient(180deg,#a9d9d3 0%, #c9e6d2 42%, #f3dfb9 65%, #e8c999 100%);
+    box-shadow:8px 8px 0 rgba(43,33,24,.2), inset 0 0 0 4px rgba(255,255,255,.35);
+    overflow:hidden;
+  }
+  .scene .sun{position:absolute; top:26px; left:28px; width:58px; height:58px; background:var(--gold); border:4px solid var(--ink); box-shadow:0 0 0 8px rgba(242,193,78,.28); animation:sunPulse 4s ease-in-out infinite}
+  @keyframes sunPulse{50%{box-shadow:0 0 0 14px rgba(242,193,78,.16)}}
+  .scene .hill{position:absolute; bottom:96px; left:-8%; width:116%; height:92px; background:#86b36d; border-top:4px solid var(--ink); border-radius:50% 50% 0 0 / 70% 70% 0 0}
+  .scene .hill.h2{bottom:86px; left:34%; width:80%; height:110px; background:#6f9e5c}
+  .scene .ground{position:absolute; left:0; right:0; bottom:0; height:102px; background:#7a5236; border-top:5px solid var(--ink)}
+  .scene .ground::before{content:""; position:absolute; left:0; right:0; top:0; height:26px; background:#6fa84e; border-bottom:4px solid var(--ink);
+    background-image:repeating-linear-gradient(90deg, rgba(43,33,24,.12) 0 2px, transparent 2px 26px)}
+  .scene .ground::after{content:""; position:absolute; inset:26px 0 0 0; opacity:.35;
+    background-image:radial-gradient(#4d311f 2px, transparent 2.4px); background-size:26px 18px}
+  .scene .shelf{position:absolute; right:-8px; top:116px; width:196px; height:20px; background:#a56b3f; border:4px solid var(--ink); transform:rotate(-3deg)}
+  .scene .shelf .jar-holder{display:flex; gap:2px; align-items:flex-end; position:absolute; bottom:18px; right:8px}
+  .scene .shelf .jar-holder img{width:52px; height:52px}
+  .hero-jar{
+    position:absolute; left:50%; bottom:96px; width:196px; height:196px; transform:translateX(-50%);
+    animation:floatJar 4.2s ease-in-out infinite; filter:drop-shadow(6px 10px 0 rgba(43,33,24,.22));
+  }
+  @keyframes floatJar{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-11px)}}
+  .scene .crate{position:absolute; bottom:84px; left:50%; transform:translateX(-50%); width:158px; height:30px; background:#b77b48; border:4px solid var(--ink); box-shadow:inset 0 5px 0 rgba(255,255,255,.18)}
+  .scene .crate::before{content:""; position:absolute; left:0; right:0; top:9px; height:4px; background:var(--ink); opacity:.8}
+  .scene .veggies{position:absolute; bottom:106px; display:flex; gap:4px; align-items:flex-end}
+  .scene .veggies.left{left:20px}
+  .scene .veggies.right{right:22px}
+  .scene .veggies img{width:54px; height:54px}
+  .scene .spark{position:absolute; width:6px; height:6px; background:#fff6c8; box-shadow:0 0 0 3px rgba(255,246,200,.28); animation:twinkle 2.4s steps(2) infinite}
+  .scene .spark.s1{top:66px; right:74px}
+  .scene .spark.s2{top:184px; left:40px; animation-delay:.7s}
+  .scene .spark.s3{top:222px; right:44px; animation-delay:1.3s}
+  .scene .spark.s4{top:112px; left:120px; animation-delay:.4s; background:#fff}
+  @keyframes twinkle{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.25; transform:scale(.6)}}
+  .mc-tooltip{
+    position:absolute; top:48px; right:18px; z-index:4; width:236px; padding:10px 12px;
+    background:rgba(20,11,24,.94); border:3px solid #49276d; outline:2px solid #0b0610;
+    box-shadow:5px 5px 0 rgba(0,0,0,.4); color:#d9d9d9; font-size:12px; line-height:1.65;
+    animation:floatTip 5.2s ease-in-out infinite;
+  }
+  @keyframes floatTip{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .mc-tooltip .t-name{color:#ffd76a; font-weight:900; font-size:14px; margin-bottom:2px}
+  .mc-tooltip .t-gray{color:#a9a9a9}
+  .mc-tooltip .t-aqua{color:#7fe3d4}
+  .mc-tooltip .t-green{color:#8ee06f}
+  .mc-tooltip .t-gold{color:#ffc94a}
+  .mc-tooltip .bar{height:8px; background:#0d0810; border:2px solid #3b2556; margin:5px 0 3px; position:relative; overflow:hidden}
+  .mc-tooltip .bar i{display:block; height:100%; width:60%; background:repeating-linear-gradient(90deg,#8ee06f 0 8px,#6fc552 8px 12px)}
+  .scene-note{
+    position:absolute; left:16px; top:16px; z-index:3; background:#fff8e8; border:3px solid var(--ink);
+    padding:5px 10px; font-weight:900; font-size:12px; box-shadow:3px 3px 0 rgba(43,33,24,.25);
+  }
+
+  /* ---------- loop band ---------- */
+  .loop-band{background:var(--forest); border-top:4px solid #0f1c16; border-bottom:4px solid #0f1c16; color:#f4ecd8; padding:26px 0; position:relative; overflow:hidden}
+  .loop-band::before{content:""; position:absolute; inset:0; opacity:.2; background-image:radial-gradient(#fff 1px, transparent 1.3px); background-size:20px 20px}
+  .loop-inner{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; position:relative; z-index:1}
+  .loop-step{display:flex; align-items:center; gap:10px; font-weight:900; font-size:15px; letter-spacing:.04em; padding:8px 12px; background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.16)}
+  .loop-step b{display:inline-flex; width:26px; height:26px; align-items:center; justify-content:center; background:var(--gold); color:#2b2118; border:2px solid #101b16; font-family:var(--mono); font-size:12px}
+  .loop-arrow{color:var(--gold); font-family:var(--mono); font-weight:900; font-size:18px; opacity:.9}
+
+  /* ---------- feature cards ---------- */
+  .feature-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
+  .feature{padding:22px 20px 20px; transition:transform .15s ease}
+  .feature:hover{transform:translateY(-5px)}
+  .feature .ficon{width:58px; height:58px; border:3px solid var(--ink); display:flex; align-items:center; justify-content:center; margin-bottom:14px; box-shadow:3px 3px 0 rgba(43,33,24,.18); image-rendering:pixelated}
+  .feature .ficon img{width:44px; height:44px}
+  .feature h3{margin:0 0 8px; font-size:18px; font-weight:900}
+  .feature p{margin:0; font-size:13.5px; color:var(--muted); line-height:1.75}
+  .feature .tagline{display:inline-block; margin-top:12px; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; padding:3px 7px; background:#f0e3c8; border:2px solid var(--ink); font-weight:700}
+
+  /* ---------- simulator ---------- */
+  .sim-section{background:linear-gradient(180deg,#1b3027 0%, #15251e 100%); color:#f3ead7; border-top:4px solid #0b1510; border-bottom:4px solid #0b1510; position:relative; overflow:hidden}
+  .sim-section::before{content:""; position:absolute; inset:0; opacity:.12; background-image:linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px, transparent 1px); background-size:32px 32px}
+  .sim-shell{display:grid; grid-template-columns:1.15fr .85fr; gap:22px; position:relative; z-index:1}
+  .sim-panel{background:#f8ecd4; color:var(--ink); border:4px solid #0c1712; box-shadow:0 8px 0 rgba(0,0,0,.35), inset 0 0 0 3px #fffdf3; padding:24px}
+  .sim-top{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px}
+  .sim-top h3{margin:0; font-size:21px; font-weight:900}
+  .seg{display:inline-flex; border:3px solid var(--ink); background:#e7d6b7; box-shadow:3px 3px 0 rgba(43,33,24,.16)}
+  .seg button{font-family:var(--pixel); font-weight:900; font-size:13px; padding:7px 13px; border:0; border-right:3px solid var(--ink); background:transparent; cursor:pointer; color:#5a4636}
+  .seg button:last-child{border-right:0}
+  .seg button.active{background:var(--leaf2); color:#13260f}
+  .sim-stage{display:grid; grid-template-columns:180px 1fr; gap:20px; align-items:center}
+  .jar-stage{
+    position:relative; height:204px; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 62%, rgba(242,193,78,.35), transparent 62%);
+  }
+  .jar-stage img{width:132px; height:132px; filter:drop-shadow(5px 7px 0 rgba(43,33,24,.22)); transition:transform .2s ease; position:relative; z-index:2}
+  .jar-stage.shake img{animation:jarShake .5s ease}
+  @keyframes jarShake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-7deg) scale(1.05)}45%{transform:rotate(6deg) scale(1.08)}70%{transform:rotate(-3deg) scale(1.03)}}
+  .jar-stage .burst{position:absolute; inset:0; pointer-events:none}
+  .jar-stage .burst i{position:absolute; width:8px; height:8px; background:var(--gold); left:50%; top:50%; opacity:0}
+  .jar-stage.pop .burst i{animation:pop .7s ease-out forwards}
+  .jar-stage.pop .burst i:nth-child(1){--dx:-72px; --dy:-62px; background:#ffd76a}
+  .jar-stage.pop .burst i:nth-child(2){--dx:76px; --dy:-48px; background:#a8d06a}
+  .jar-stage.pop .burst i:nth-child(3){--dx:-62px; --dy:56px; background:#e0a070}
+  .jar-stage.pop .burst i:nth-child(4){--dx:68px; --dy:62px; background:#ffd76a}
+  .jar-stage.pop .burst i:nth-child(5){--dx:2px; --dy:-86px; background:#fff}
+  .jar-stage.pop .burst i:nth-child(6){--dx:4px; --dy:84px; background:#a8d06a}
+  @keyframes pop{0%{opacity:1; transform:translate(-50%,-50%) scale(.4)}100%{opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3)}}
+  .sim-label{display:inline-block; background:var(--ink); color:var(--gold); font-family:var(--mono); font-size:11px; padding:3px 8px; letter-spacing:.08em; font-weight:700}
+  .sim-title{font-size:20px; font-weight:900; margin:8px 0 4px}
+  .sim-sub{font-size:13px; color:var(--muted); margin:0 0 14px}
+  .slider-row{display:flex; align-items:center; gap:12px; margin-bottom:6px}
+  .slider-row input[type=range]{-webkit-appearance:none; appearance:none; flex:1; height:16px; background:#d8c5a4; border:3px solid var(--ink); outline:none; cursor:pointer}
+  .slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:24px; height:28px; background:var(--clay); border:3px solid var(--ink); box-shadow:2px 2px 0 rgba(43,33,24,.3); cursor:grab}
+  .slider-row input[type=range]::-moz-range-thumb{width:20px; height:24px; background:var(--clay); border:3px solid var(--ink); border-radius:0; cursor:grab}
+  .day-chip{font-family:var(--mono); font-weight:900; font-size:14px; background:#fff8e8; border:3px solid var(--ink); padding:4px 9px; min-width:92px; text-align:center}
+  .ticks{display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--muted); padding:0 2px; margin-bottom:14px; font-weight:700}
+  .toggle-brine{display:flex; align-items:center; gap:10px; padding:10px 12px; background:#f0e1c4; border:3px solid var(--ink); cursor:pointer; user-select:none; margin-bottom:14px; box-shadow:3px 3px 0 rgba(43,33,24,.12)}
+  .toggle-brine input{position:absolute; opacity:0; pointer-events:none}
+  .toggle-brine .box{width:24px; height:24px; background:#fff8e8; border:3px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:900; color:var(--leaf-dark); flex:none}
+  .toggle-brine input:checked + .box{background:var(--leaf2)}
+  .toggle-brine input:checked + .box::after{content:"✓"; font-size:16px; line-height:1}
+  .toggle-brine b{font-size:14px}
+  .toggle-brine small{display:block; color:var(--muted); font-size:11.5px; line-height:1.4}
+  .toggle-brine img{width:34px; height:34px; margin-left:auto}
+  .sim-actions{display:flex; gap:10px; flex-wrap:wrap}
+  .result-box{margin-top:16px; border:4px solid var(--ink); background:#fff8e8; padding:14px 16px; box-shadow:4px 4px 0 rgba(43,33,24,.15); min-height:112px}
+  .result-head{display:flex; align-items:center; gap:12px}
+  .result-head img{width:54px; height:54px}
+  .result-badge{display:inline-block; font-family:var(--mono); font-size:10.5px; font-weight:900; letter-spacing:.08em; padding:2px 7px; border:2px solid var(--ink); margin-bottom:3px}
+  .result-badge.under{background:#e8dfcf; color:#5c4d3e}
+  .result-badge.basic{background:var(--leaf2); color:#13260f}
+  .result-badge.aged{background:var(--gold); color:#3a2708}
+  .result-title{font-weight:900; font-size:17px; line-height:1.3}
+  .result-msg{margin:10px 0 0; font-family:var(--mono); font-size:12px; line-height:1.65; background:#170d1b; color:#8ee06f; border:3px solid #3b2556; padding:7px 10px; box-shadow:2px 2px 0 rgba(0,0,0,.22)}
+  .result-meta{font-size:12px; color:var(--muted); margin-top:7px}
+  .sim-side{display:flex; flex-direction:column; gap:18px}
+  .sim-side .panel{padding:20px 20px 18px}
+  .panel-kicker{font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--clay-dark); font-weight:700; margin-bottom:10px}
+  .rule-line{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:2px dashed rgba(43,33,24,.18); font-size:13.5px}
+  .rule-line:last-child{border-bottom:0}
+  .rule-line b{font-weight:900}
+  .swatch{display:inline-block; width:12px; height:12px; border:2px solid var(--ink); margin-right:6px; vertical-align:-1px}
+  .pbar{margin-top:8px}
+  .pbar .lbl{display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:5px}
+  .pbar .track{height:18px; background:#dfcfb2; border:3px solid var(--ink); box-shadow:inset 2px 2px 0 rgba(43,33,24,.12)}
+  .pbar .fill{height:100%; background:repeating-linear-gradient(90deg,var(--gold) 0 10px,#e0ac36 10px 14px)}
+  .pbar .fill.brine{background:repeating-linear-gradient(90deg,#8ee06f 0 10px,#6fc552 10px 14px)}
+
+  /* ---------- inventory ---------- */
+  .inv-layout{display:grid; grid-template-columns:1.1fr .9fr; gap:24px; align-items:start}
+  .mc-window{
+    background:#c6c6c6; border:4px solid #1c1c1c;
+    box-shadow:0 7px 0 rgba(43,33,24,.2), inset 4px 4px 0 #fff, inset -4px -4px 0 #555;
+    padding:16px 16px 14px;
+  }
+  .mc-window .win-title{display:flex; align-items:center; justify-content:space-between; font-weight:900; font-size:14px; color:#2c2c2c; margin-bottom:10px; padding:0 2px}
+  .mc-window .win-title span{font-family:var(--mono); font-size:10px; color:#5a5a5a; letter-spacing:.08em}
+  .inv-grid{display:grid; grid-template-columns:repeat(6,1fr); gap:7px}
+  .slot{
+    position:relative; aspect-ratio:1/1; background:#8b8b8b;
+    border-top:3px solid #373737; border-left:3px solid #373737; border-right:3px solid #fff; border-bottom:3px solid #fff;
+    box-shadow:inset 2px 2px 0 #5f5f5f;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .1s ease;
+  }
+  .slot:hover{background:#9c9c9c}
+  .slot:hover::after{content:""; position:absolute; inset:0; background:rgba(255,255,255,.32)}
+  .slot.selected{background:#a8a8a8; outline:3px solid var(--gold); outline-offset:-1px; z-index:2}
+  .slot img{width:70%; height:70%; image-rendering:pixelated; position:relative; z-index:1; pointer-events:none}
+  .inv-hint{margin-top:11px; font-size:11.5px; color:#3f3f3f; font-family:var(--mono); letter-spacing:.03em; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .item-panel{padding:22px; min-height:100%}
+  .item-tip{
+    background:var(--purple); color:#d7d7d7; border:3px solid #49276d; outline:2px solid #0b0610;
+    box-shadow:5px 5px 0 rgba(43,33,24,.22); padding:16px 18px; margin-bottom:16px;
+  }
+  .item-tip .tip-top{display:flex; align-items:center; gap:14px; margin-bottom:8px}
+  .item-tip .tip-top img{width:68px; height:68px; background:#23122b; border:2px solid #3b2556; padding:5px}
+  .item-tip .tip-name{font-size:19px; font-weight:900; color:#ffd76a; line-height:1.25}
+  .item-tip .tip-id{font-family:var(--mono); font-size:10.5px; color:#9d8fb3; letter-spacing:.05em}
+  .item-tip p{margin:7px 0 0; font-size:13px; color:#c9c9c9; line-height:1.7}
+  .item-tip .tip-meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:11px}
+  .item-tip .chip{font-family:var(--mono); font-size:10.5px; padding:2px 7px; border:2px solid #49276d; background:#211126; color:#b9a8d6}
+  .item-facts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .fact{background:#f5ead4; border:3px solid var(--ink); padding:10px 12px; box-shadow:3px 3px 0 rgba(43,33,24,.12)}
+  .fact b{display:block; font-size:11.5px; color:var(--clay-dark); font-family:var(--mono); letter-spacing:.05em; margin-bottom:2px}
+  .fact span{font-size:13px; font-weight:700}
+
+  /* ---------- rules ---------- */
+  .rules-section{background:var(--bg2); border-top:4px solid var(--ink); border-bottom:4px solid var(--ink)}
+  .rules-grid{display:grid; grid-template-columns:1.12fr .88fr; gap:22px; align-items:start}
+  .timeline-card{padding:24px}
+  .timeline-row{margin-bottom:20px}
+  .timeline-row:last-child{margin-bottom:0}
+  .timeline-label{display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:14px; margin-bottom:7px; gap:10px; flex-wrap:wrap}
+  .timeline-label span{font-family:var(--mono); font-size:11px; color:var(--muted); font-weight:700}
+  .tl-bar{display:grid; grid-template-columns:repeat(7,1fr); border:3px solid var(--ink); box-shadow:3px 3px 0 rgba(43,33,24,.14); background:#fff8e8}
+  .tl-cell{padding:7px 2px 6px; text-align:center; font-family:var(--mono); font-size:10px; font-weight:700; border-right:2px solid var(--ink); color:#433225}
+  .tl-cell:last-child{border-right:0}
+  .tl-cell.under{background:#e8dfcf}
+  .tl-cell.basic{background:#a8d06a}
+  .tl-cell.aged{background:#f2c14e}
+  .tl-cell b{display:block; font-size:12px; margin-bottom:1px}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; font-size:12px; color:var(--muted); font-weight:700}
+  .legend i{display:inline-block; width:12px; height:12px; border:2px solid var(--ink); margin-right:5px; vertical-align:-1px}
+  .prob-card{padding:22px}
+  .prob-card h3, .food-card h3, .time-card h3{margin:0 0 6px; font-size:18px; font-weight:900}
+  .prob-card .pbar{margin-top:14px}
+  .mini-table{width:100%; border-collapse:collapse; margin-top:12px; font-size:12.5px}
+  .mini-table th{text-align:left; font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; color:var(--muted); border-bottom:3px solid var(--ink); padding:6px 4px}
+  .mini-table td{padding:7px 4px; border-bottom:2px dashed rgba(43,33,24,.16); vertical-align:middle; font-weight:600}
+  .mini-table tr:last-child td{border-bottom:0}
+  .mini-table img{width:30px; height:30px; vertical-align:middle; margin-right:6px}
+  .time-card{padding:22px}
+  .time-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+  .time-item{background:#f7ecd7; border:3px solid var(--ink); padding:10px 12px; box-shadow:3px 3px 0 rgba(43,33,24,.1)}
+  .time-item b{display:block; font-size:13px; margin-bottom:2px}
+  .time-item span{font-size:12px; color:var(--muted); line-height:1.55; display:block}
+
+  /* ---------- recipes ---------- */
+  .recipe-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .recipe{padding:20px; display:flex; flex-direction:column; gap:14px}
+  .recipe-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .recipe-top h3{margin:0; font-size:17px; font-weight:900}
+  .recipe-top span{font-family:var(--mono); font-size:10px; background:var(--ink); color:var(--gold); padding:3px 7px; letter-spacing:.06em; white-space:nowrap}
+  .recipe-flow{display:flex; align-items:center; justify-content:center; gap:12px; background:#f3e6cd; border:3px solid var(--ink); padding:14px 10px; min-height:126px; box-shadow:inset 2px 2px 0 rgba(43,33,24,.08)}
+  .craft-grid{display:grid; grid-template-columns:repeat(3,34px); grid-template-rows:repeat(3,34px); gap:3px; background:#8b8b8b; padding:5px; border:3px solid #373737; box-shadow:inset 2px 2px 0 #5f5f5f}
+  .craft-cell{background:#c6c6c6; border-top:2px solid #fff; border-left:2px solid #fff; border-right:2px solid #555; border-bottom:2px solid #555; display:flex; align-items:center; justify-content:center}
+  .craft-cell img{width:26px; height:26px}
+  .recipe-stack{display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center}
+  .recipe-stack .r-item{width:44px; height:44px; background:#c6c6c6; border:3px solid #373737; border-left-color:#fff; border-top-color:#fff; display:flex; align-items:center; justify-content:center}
+  .recipe-stack .r-item img{width:34px; height:34px}
+  .recipe-stack .plus{font-weight:900; color:var(--clay-dark); font-size:16px}
+  .r-arrow{font-family:var(--mono); font-weight:900; font-size:22px; color:var(--clay-dark)}
+  .r-out{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11.5px; font-weight:900}
+  .r-out img{width:52px; height:52px}
+  .recipe p{margin:0; font-size:13px; color:var(--muted); line-height:1.7}
+
+  /* ---------- tech ---------- */
+  .tech-section{background:var(--forest); color:#f3ead7; border-top:4px solid #0d1914; border-bottom:4px solid #0d1914; position:relative; overflow:hidden}
+  .tech-section::before{content:""; position:absolute; inset:0; opacity:.12; background-image:radial-gradient(#fff 1px, transparent 1.3px); background-size:22px 22px}
+  .tech-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:22px; position:relative; z-index:1; align-items:start}
+  .arch-card{background:#16271f; border:4px solid #0a120e; box-shadow:0 7px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.08); padding:22px}
+  .arch-card h3{margin:0 0 14px; font-size:17px; color:var(--gold)}
+  .arch-flow{display:grid; gap:9px}
+  .arch-node{display:flex; align-items:center; gap:11px; background:#223b30; border:2px solid #3e6352; padding:9px 12px}
+  .arch-node .n-ico{width:30px; height:30px; flex:none; display:flex; align-items:center; justify-content:center; background:#f2c14e; color:#2b2118; font-family:var(--mono); font-size:11px; font-weight:900; border:2px solid #0a120e}
+  .arch-node b{font-size:13.5px; display:block; line-height:1.35}
+  .arch-node span{font-size:11.5px; color:#a9c3b3; line-height:1.45; display:block}
+  .arch-down{text-align:center; color:#7fa58f; font-family:var(--mono); font-size:14px; line-height:1}
+  .audit-card{padding:22px; background:#16271f; border:4px solid #0a120e; box-shadow:0 7px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.08); color:#dcebe0}
+  .audit-card h3{margin:0 0 4px; color:#ffd76a; font-size:17px}
+  .audit-card p.sub{margin:0 0 14px; font-size:12.5px; color:#9fbfa9}
+  .logbox{background:#0c1511; border:3px solid #2e4a3d; padding:12px 13px; font-family:var(--mono); font-size:11.5px; line-height:1.85; overflow-x:auto; color:#b9d6c3; white-space:pre-wrap; word-break:break-word}
+  .logbox .ok{color:#8ee06f}
+  .logbox .gold{color:#ffd76a}
+  .logbox .dim{color:#6f8c7c}
+  .audit-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:14px}
+  .audit-stat{background:#223b30; border:2px solid #3e6352; padding:9px 6px; text-align:center}
+  .audit-stat b{display:block; font-family:var(--mono); font-size:19px; color:var(--gold); line-height:1.15}
+  .audit-stat span{font-size:10.5px; color:#a9c3b3}
+  .adv-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px}
+  .adv{
+    display:flex; gap:11px; align-items:flex-start; background:#1c2f26; border:3px solid #0a120e;
+    box-shadow:3px 3px 0 rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.06); padding:11px 12px;
+  }
+  .adv .a-ico{width:38px; height:38px; flex:none; background:#f2c14e; border:3px solid #0a120e; display:flex; align-items:center; justify-content:center; font-size:17px}
+  .adv b{display:block; font-size:13px; color:#ffd76a; line-height:1.35}
+  .adv span{display:block; font-size:11.5px; color:#a9c3b3; line-height:1.5; margin-top:2px}
+  .honesty{margin-top:16px; padding:12px 14px; border:3px dashed #6f8c7c; font-size:12.5px; color:#c7d8c9; line-height:1.7; background:rgba(255,255,255,.03)}
+  .honesty b{color:#ffd76a}
+
+  /* ---------- install ---------- */
+  .install-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start}
+  .steps{display:grid; gap:12px}
+  .step{display:flex; gap:14px; align-items:flex-start; padding:16px 18px}
+  .step .num{width:38px; height:38px; flex:none; background:var(--clay); color:#fff8e8; border:3px solid var(--ink); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:900; font-size:16px; box-shadow:3px 3px 0 rgba(43,33,24,.2)}
+  .step h3{margin:0 0 3px; font-size:16px; font-weight:900}
+  .step p{margin:0; font-size:13px; color:var(--muted); line-height:1.65}
+  .step code{font-family:var(--mono); font-size:11.5px; background:#efe2c9; padding:1px 5px; border:1px solid rgba(43,33,24,.25)}
+  .warn-box{padding:16px 18px; background:#fff1cf; border:4px solid var(--ink); box-shadow:4px 4px 0 rgba(43,33,24,.14); font-size:13px; line-height:1.7}
+  .warn-box b{color:var(--clay-dark)}
+  .code-card{background:#17110d; border:4px solid var(--ink); box-shadow:5px 5px 0 rgba(43,33,24,.2); color:#e8dcc7; margin-top:14px; overflow:hidden}
+  .code-head{display:flex; align-items:center; justify-content:space-between; padding:7px 12px; background:#251b14; border-bottom:2px solid #3e2d21; font-family:var(--mono); font-size:11px; color:#b8a58c; letter-spacing:.06em}
+  .code-head button{background:#3a2b20; color:#f2c14e; border:2px solid #5a4331; font-family:var(--mono); font-size:10px; padding:2px 8px; cursor:pointer}
+  .code-block{padding:13px 15px; font-family:var(--mono); font-size:12px; line-height:1.8; overflow-x:auto; white-space:pre; color:#cde3c0}
+  .code-block .c{color:#7b8f70}
+  .download-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:16px}
+  .dl-btn{display:inline-flex; align-items:center; gap:9px; padding:11px 16px; background:#fff8e8; border:3px solid var(--ink); box-shadow:4px 4px 0 rgba(43,33,24,.18); font-weight:900; font-size:13.5px; transition:transform .1s ease}
+  .dl-btn:hover{transform:translateY(-2px)}
+  .dl-btn img{width:26px; height:26px}
+  .dl-btn small{display:block; font-family:var(--mono); font-size:10px; color:var(--muted); font-weight:700; letter-spacing:.03em}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--forest); color:#e9e0cc; border-top:4px solid #0b1510; padding:0 0 34px; position:relative; overflow:hidden}
+  .grass-strip{height:26px; background:#6fa84e; border-bottom:4px solid #0b1510; background-image:repeating-linear-gradient(90deg, rgba(16,27,22,.22) 0 3px, transparent 3px 30px)}
+  .foot-grid{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; flex-wrap:wrap; padding-top:34px}
+  .foot-brand{display:flex; align-items:center; gap:12px; font-weight:900; font-size:18px}
+  .foot-brand img{width:44px; height:44px; border:3px solid #0b1510}
+  .foot-brand small{display:block; font-family:var(--mono); font-size:10px; color:#9fbfa9; letter-spacing:.14em; font-weight:700}
+  .foot-links{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:13px; color:#bfd2c2; max-width:520px; font-weight:600}
+  .foot-links a:hover{color:var(--gold)}
+  .foot-bottom{margin-top:26px; padding-top:16px; border-top:2px dashed #3e6352; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:11.5px; color:#8eab97; font-family:var(--mono)}
+
+
+  .btn:disabled{filter:grayscale(.65); opacity:.55; cursor:not-allowed; transform:none !important; box-shadow:0 4px 0 var(--ink) !important}
+  .time-item b{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .kbd{display:inline-block; font-family:var(--mono); font-size:9.5px; font-weight:900; letter-spacing:.06em; padding:1px 5px; background:var(--ink); color:var(--gold); border:2px solid var(--ink); line-height:1.5}
+  .pdf-ico{display:inline-block; font-family:var(--mono); font-size:9.5px; font-weight:900; background:var(--clay); color:#fff8e8; padding:1px 5px; border:2px solid var(--ink); letter-spacing:.04em; vertical-align:1px}
+  .adv .a-ico{font-family:var(--mono); font-weight:900; font-size:15px; color:#2b2118}
+  .cloud{display:none}
+  .scene .shelf{display:none}
+
+  /* reveal */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .55s ease, transform .55s ease}
+  .reveal.in{opacity:1; transform:none}
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important; transition:none !important}
+    .reveal{opacity:1; transform:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* responsive */
+  @media (max-width: 980px){
+    .hero-grid, .sim-shell, .inv-layout, .rules-grid, .tech-grid, .install-grid{grid-template-columns:1fr}
+    .feature-grid{grid-template-columns:1fr 1fr}
+    .recipe-grid{grid-template-columns:1fr}
+    .hero h1{font-size:clamp(52px,13vw,86px)}
+    .scene{min-height:440px}
+    .nav-links{display:none}
+    .nav-inner{height:64px}
+  }
+  @media (max-width: 640px){
+    .wrap{width:min(100% - 28px, 1160px)}
+    .section{padding:58px 0}
+    .feature-grid, .adv-grid{grid-template-columns:1fr}
+    .stat-row{grid-template-columns:repeat(2,1fr)}
+    .sim-stage{grid-template-columns:1fr}
+    .jar-stage{height:170px}
+    .inv-grid{grid-template-columns:repeat(4,1fr)}
+    .time-grid{grid-template-columns:1fr}
+    .mc-tooltip{width:190px; right:10px; top:34px; font-size:11px}
+    .archive-stats, .audit-stats{grid-template-columns:repeat(2,1fr)}
+    .hero-jar{width:156px; height:156px; bottom:88px}
+    .scene .shelf{display:none}
+    .loop-arrow{display:none}
+    .loop-inner{justify-content:flex-start}
+    .scene .veggies img{width:44px; height:44px}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="坛中岁月 首页">
+      <img src="assets/icon.png" alt="坛中岁月 像素陶坛图标">
+      <span>坛中岁月<small>TAN ZHONG · FABRIC 1.20.1</small></span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#features">特色</a>
+      <a href="#simulator">开坛模拟</a>
+      <a href="#inventory">图鉴</a>
+      <a href="#rules">规则</a>
+      <a href="#recipes">配方</a>
+      <a href="#tech">技术</a>
+      <a href="#install">安装</a>
+    </nav>
+    <a class="nav-cta" href="downloads/tanzhong-1.0.0.jar" download>↓ 下载 JAR</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Fabric 1.20.1 · 原创内容模组 · v1.0.0</span>
+        <h1>坛中岁月<span class="en">TAN ZHONG · PICKLE THE TIME</span></h1>
+        <p class="hero-lead">把「时间」当成一味食材：<br>种菜、加盐封坛、等上几个游戏日再开坛，<br>用老卤把家常渍物养成传家宝。</p>
+        <p class="hero-sub">一个闭环小而完整的 Minecraft 模组：2 种作物、16 件物品、3 档熟成判定。没有每刻轮询、没有方块实体、没有 Mixin——时间与 NBT 就是全部魔法。</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#simulator"><img src="assets/pending_cabbage.png" alt="" style="width:28px;height:28px">去开一坛试试</a>
+          <a class="btn green" href="downloads/tanzhong-1.0.0.jar" download>↓ 下载 tanzhong-1.0.0.jar</a>
+        </div>
+        <div class="stat-row" aria-label="项目数据">
+          <div class="stat"><b>16</b><span>件物品 / 2 种作物</span></div>
+          <div class="stat"><b>3</b><span>档开坛判定</span></div>
+          <div class="stat"><b>35→60%</b><span>老卤陈年概率</span></div>
+          <div class="stat"><b>9/9</b><span>单元测试通过</span></div>
+        </div>
+      </div>
+
+      <div class="scene" aria-label="像素风封坛场景">
+        <div class="scene-note"> cellar · 第 3 天 · 晴</div>
+        <div class="sun"></div>
+        <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+        <div class="hill"></div>
+        <div class="hill h2"></div>
+        <div class="mc-tooltip" aria-label="封坛白菜 物品提示示例">
+          <div class="t-name">封坛白菜</div>
+          <div class="t-gray">封坛于第 0 天</div>
+          <div class="t-aqua">老卤引子：2 天正好，4 天超时</div>
+          <div class="bar"><i></i></div>
+          <div class="t-green">已过 2 天，正可开坛（再过 2 天超时）</div>
+          <div class="t-gray" style="margin-top:3px">右键开坛</div>
+        </div>
+        <div class="crate"></div>
+        <div class="veggies left">
+          <img src="assets/cabbage.png" alt="">
+          <img src="assets/radish.png" alt="">
+        </div>
+        <div class="veggies right">
+          <img src="assets/cabbage_seeds.png" alt="">
+        </div>
+        <img class="hero-jar" src="assets/aged_cabbage.png" alt="一只封着老卤的陶坛">
+        <div class="ground"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LOOP ================= -->
+  <div class="loop-band" aria-label="核心玩法闭环">
+    <div class="wrap loop-inner">
+      <div class="loop-step"><b>01</b> 种菜</div><span class="loop-arrow">→</span>
+      <div class="loop-step"><b>02</b> 加盐封坛</div><span class="loop-arrow">→</span>
+      <div class="loop-step"><b>03</b> 等游戏日</div><span class="loop-arrow">→</span>
+      <div class="loop-step"><b>04</b> 开坛</div><span class="loop-arrow">→</span>
+      <div class="loop-step"><b>05</b> 留卤</div><span class="loop-arrow">→</span>
+      <div class="loop-step"><b>06</b> 再封</div>
+    </div>
+  </div>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">WHY TAN ZHONG</span>
+          <h2>把时间封进坛里，<span class="accent">等它慢慢变好</span></h2>
+        </div>
+        <p>没有花哨的界面与魔法药水，只有一坛菜、一段游戏日，以及「再等一天」的小小期待。四个设计选择，让闭环既轻巧又耐玩。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature pixel-card reveal">
+          <div class="ficon" style="background:#f2c14e"><span style="font-family:var(--mono);font-weight:900;font-size:14px;color:#2b2118">24k t</span></div>
+          <h3>只按主世界游戏日熟成</h3>
+          <p>封坛日 = <b>floorDiv(dayTime, 24000)</b>，开坛时一次性结算天数差。睡觉跳夜、<code>/time set</code> 回拨、下界开坛、重启服务器，都按同一口径。</p>
+          <span class="tagline">NO REAL-TIME · NO TICK</span>
+        </article>
+        <article class="feature pixel-card reveal">
+          <div class="ficon" style="background:#a8d06a"><img src="assets/old_brine.png" alt=""></div>
+          <h3>老卤传承，越传越香</h3>
+          <p>主手封坛时副手带老卤：正好从 3 天缩到 2 天，超时从 5 天缩到 4 天，陈年率从 <b>35%</b> 提到 <b>60%</b>。陈年开坛又返还一坛老卤，进入下一批。</p>
+          <span class="tagline">BRINE STARTER · 35% → 60%</span>
+        </article>
+        <article class="feature pixel-card reveal">
+          <div class="ficon" style="background:#e0a070"><img src="assets/pickled_cabbage.png" alt=""></div>
+          <h3>克制的食物增益</h3>
+          <p>酸菜给 10 秒速度 I，泡萝卜给 8 秒急迫 I；陈年渍物 15 秒。没有免费药水，只有刚好够你多挖两铲子的暖意。</p>
+          <span class="tagline">SPEED / HASTE · 8–15s</span>
+        </article>
+        <article class="feature pixel-card reveal">
+          <div class="ficon" style="background:#c9e6d2"><img src="assets/sealed_cabbage.png" alt=""></div>
+          <h3>看得见的熟成进度</h3>
+          <p>封坛物 tooltip 实时显示「封坛第 N 天 / 已过 X 天 / 还需 Y 天」，用客户端世界时间只读计算；开坛判定永远以服务端主世界为准。</p>
+          <span class="tagline">TOOLTIP · READ ONLY</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SIMULATOR ================= -->
+  <section class="section sim-section" id="simulator">
+    <div class="wrap">
+      <div class="section-head on-dark reveal">
+        <div>
+          <span class="eyebrow">INTERACTIVE · 开坛模拟器</span>
+          <h2 style="color:#ffd76a">拖动时间，开一坛试试看</h2>
+        </div>
+        <p>下面这台小机器复刻了模组的真实规则：选菜、拖天数、决定是否用老卤，点击「开坛」。超时档位每次都会真的掷一次随机数（0–1）。</p>
+      </div>
+
+      <div class="sim-shell">
+        <div class="sim-panel reveal">
+          <div class="sim-top">
+            <h3><img src="assets/clay_jar.png" alt="" style="width:28px;height:28px;vertical-align:-7px;margin-right:5px">后院小坛</h3>
+            <div class="seg" role="tablist" aria-label="选择蔬菜">
+              <button type="button" class="active" data-veg="cabbage">白菜坛</button>
+              <button type="button" data-veg="radish">萝卜坛</button>
+            </div>
+          </div>
+
+          <div class="sim-stage">
+            <div class="jar-stage" id="jarStage">
+              <img id="simJar" src="assets/pending_cabbage.png" alt="待封坛的菜坛">
+              <div class="burst"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div>
+              <span class="sim-label" id="simStateLabel">未封坛</span>
+              <div class="sim-title" id="simTitle">待封的坛子</div>
+              <p class="sim-sub" id="simSub">先点一下「封坛」写入今天的日期，再拖时间开坛。模拟中封坛日为第 0 天。</p>
+              <div class="slider-row">
+                <input type="range" id="days" min="0" max="7" step="1" value="0" aria-label="经过的游戏日">
+                <span class="day-chip" id="dayChip">已过 0 天</span>
+              </div>
+              <div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+              <label class="toggle-brine" for="brine">
+                <input type="checkbox" id="brine">
+                <span class="box" aria-hidden="true"></span>
+                <span><b>副手放一坛老卤</b><small>熟成提前 1 天，陈年率 35% → 60%（点击切换）</small></span>
+                <img src="assets/old_brine.png" alt="">
+              </label>
+              <div class="sim-actions">
+                <button type="button" class="btn primary sm" id="sealBtn">① 封坛（第 0 天）</button>
+                <button type="button" class="btn green sm" id="openBtn" disabled>② 开坛！</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box" id="resultBox" aria-live="polite">
+            <div class="result-head">
+              <img id="resultImg" src="assets/pending_cabbage.png" alt="">
+              <div>
+                <span class="result-badge under" id="resultBadge">WAITING</span>
+                <div class="result-title" id="resultTitle">坛子还没封上呢</div>
+              </div>
+            </div>
+            <p class="result-msg" id="resultMsg">// 点击「封坛」开始，然后拖动时间并开坛。</p>
+            <div class="result-meta" id="resultMeta">模拟规则与 RipeningRules.java 完全一致：普通 3 天正好 / 5 天超时；老卤 2 天正好 / 4 天超时。</div>
+          </div>
+        </div>
+
+        <div class="sim-side">
+          <div class="sim-panel panel reveal">
+            <div class="panel-kicker">TODAY'S RULES · 当前规则</div>
+            <h3 style="margin:0 0 8px;font-size:19px">三档判定一览</h3>
+            <div class="rule-line"><span><i class="swatch" style="background:#e8dfcf"></i>不足 → 半成品渍物</span><b id="ruleUnder">0–2 天</b></div>
+            <div class="rule-line"><span><i class="swatch" style="background:#a8d06a"></i>正好 → 基础渍物</span><b id="ruleBasic">3–4 天</b></div>
+            <div class="rule-line"><span><i class="swatch" style="background:#f2c14e"></i>超时 → 陈年 + 老卤</span><b id="ruleOverdue">≥5 天</b></div>
+            <p style="margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.65">超时档位按概率陈年；未陈年则仍得基础渍物。老卤封坛时，不足 / 正好 / 超时的边界整体提前 1 天。</p>
+          </div>
+          <div class="sim-panel panel reveal">
+            <div class="panel-kicker">AGED CHANCE · 陈年概率</div>
+            <div class="pbar">
+              <div class="lbl"><span>普通封坛</span><b>35%</b></div>
+              <div class="track"><div class="fill" style="width:35%"></div></div>
+            </div>
+            <div class="pbar">
+              <div class="lbl"><span>老卤引子</span><b>60%</b></div>
+              <div class="track"><div class="fill brine" style="width:60%"></div></div>
+            </div>
+            <p style="margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.65">随机数 roll ∈ [0, 1)，只有 <code>roll &lt; 概率</code> 才陈年。恰好等于 0.35 / 0.60 不算陈年。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INVENTORY ================= -->
+  <section class="section" id="inventory">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">INVENTORY · 物品图鉴</span>
+          <h2>16 件物品，<span class="accent">一整条时间链</span></h2>
+        </div>
+        <p>点一点背包格子，查看每件物品的用途与数值。封坛渍物、陈年渍物与老卤不可堆叠（maxCount 1），也永远不会出现在任何配方里。</p>
+      </div>
+      <div class="inv-layout">
+        <div class="mc-window reveal" aria-label="坛中岁月 物品栏">
+          <div class="win-title"><b>坛中岁月 · 物品栏</b><span>16 ITEMS · CLICK A SLOT</span></div>
+          <div class="inv-grid" id="invGrid"></div>
+          <div class="inv-hint"><span>← 点击格子查看物品提示</span><span>TAB: 坛中岁月（独立创造标签）</span></div>
+        </div>
+        <div class="pixel-card item-panel reveal">
+          <div class="item-tip" id="itemTip">
+            <div class="tip-top">
+              <img id="tipImg" src="assets/sealed_cabbage.png" alt="">
+              <div>
+                <div class="tip-name" id="tipName">封坛白菜</div>
+                <div class="tip-id" id="tipId">tanzhong:sealed_cabbage_jar</div>
+              </div>
+            </div>
+            <p id="tipDesc">右键开坛，按主世界天数一次性结算熟成档位。</p>
+            <div class="tip-meta" id="tipMeta"></div>
+          </div>
+          <div class="item-facts" id="itemFacts"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RULES ================= -->
+  <section class="section rules-section" id="rules">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">RULES &amp; NUMBERS</span>
+          <h2>规则写死，<span class="accent">边界可测</span></h2>
+        </div>
+        <p>关键阈值与概率全部是 <code>RipeningRules</code> 里的常量，不依赖现实时间、不依赖所在维度。下面每一条都有单元测试或专用服务器运行核对。</p>
+      </div>
+      <div class="rules-grid">
+        <div class="pixel-card timeline-card reveal">
+          <div class="timeline-row">
+            <div class="timeline-label"><b>普通封坛</b><span>3 天正好 · 5 天超时 · 35% 陈年</span></div>
+            <div class="tl-bar" aria-label="普通封坛 0 到 7 天档位">
+              <div class="tl-cell under"><b>0</b>不足</div>
+              <div class="tl-cell under"><b>1</b>不足</div>
+              <div class="tl-cell under"><b>2</b>不足</div>
+              <div class="tl-cell basic"><b>3</b>正好</div>
+              <div class="tl-cell basic"><b>4</b>正好</div>
+              <div class="tl-cell aged"><b>5</b>超时</div>
+              <div class="tl-cell aged"><b>6+</b>超时</div>
+            </div>
+          </div>
+          <div class="timeline-row">
+            <div class="timeline-label"><b>老卤封坛（副手）</b><span>2 天正好 · 4 天超时 · 60% 陈年</span></div>
+            <div class="tl-bar" aria-label="老卤封坛 0 到 7 天档位">
+              <div class="tl-cell under"><b>0</b>不足</div>
+              <div class="tl-cell under"><b>1</b>不足</div>
+              <div class="tl-cell basic"><b>2</b>正好</div>
+              <div class="tl-cell basic"><b>3</b>正好</div>
+              <div class="tl-cell aged"><b>4</b>超时</div>
+              <div class="tl-cell aged"><b>5</b>超时</div>
+              <div class="tl-cell aged"><b>6+</b>超时</div>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i style="background:#e8dfcf"></i>不足 → 半成品渍物</span>
+            <span><i style="background:#a8d06a"></i>正好 → 基础渍物</span>
+            <span><i style="background:#f2c14e"></i>超时 → 35% / 60% 陈年 + 老卤</span>
+          </div>
+          <div class="time-grid">
+            <div class="time-item"><b><span class="kbd">SLEEP</span>睡觉跳夜</b><span>dayTime 自然跳到次日清晨，下次开坛按新天数结算。</span></div>
+            <div class="time-item"><b><span class="kbd">SET</span>/time set 回拨</b><span>已过天数钳到 0，不会刷出成熟产物。</span></div>
+            <div class="time-item"><b><span class="kbd">DIM</span>下界 / 末地开坛</b><span>统一读取主世界 dayTime，与主世界完全一致。</span></div>
+            <div class="time-item"><b><span class="kbd">NBT</span>重启服务器</b><span>封坛日保存在物品 NBT，重启后照常结算。</span></div>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:18px">
+          <div class="pixel-card prob-card reveal">
+            <h3>渍物吃什么效果？</h3>
+            <table class="mini-table">
+              <thead><tr><th>渍物</th><th>饥饿 / 饱和</th><th>短时增益</th></tr></thead>
+              <tbody>
+                <tr><td><img src="assets/pickled_cabbage.png" alt="">酸菜</td><td>5 / 0.6</td><td>速度 I · 10 秒</td></tr>
+                <tr><td><img src="assets/pickled_radish.png" alt="">泡萝卜</td><td>4 / 0.5</td><td>急迫 I · 8 秒</td></tr>
+                <tr><td><img src="assets/aged_cabbage.png" alt="">陈年酸菜</td><td>7 / 0.8</td><td>速度 I · 15 秒</td></tr>
+                <tr><td><img src="assets/aged_radish.png" alt="">陈年泡萝卜</td><td>6 / 0.7</td><td>急迫 I · 15 秒</td></tr>
+                <tr><td><img src="assets/half_pickled.png" alt="">半成品渍物</td><td>2 / 0.2</td><td>无（但能垫肚子）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pixel-card time-card reveal">
+            <h3>防复制 / 防丢失清单</h3>
+            <div class="time-grid">
+              <div class="time-item"><b>先校验，再消耗</b><span>缺 NBT / 坏 NBT 不结算、不消耗，返回 fail。</span></div>
+              <div class="time-item"><b>背包满也不吞</b><span>产物逐件 offerOrDrop，掉在玩家脚边。</span></div>
+              <div class="time-item"><b>多待封坛只封 1 个</b><span>count &gt; 1 时减 1 再发 1 个封坛渍物。</span></div>
+              <div class="time-item"><b>创造 / 旁观规则</b><span>旁观无效果；创造仍恰好消耗 1 个，不复制。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RECIPES ================= -->
+  <section class="section" id="recipes">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">RECIPES · 从种子到封坛</span>
+          <h2>四步上桌：<span class="accent">盐、坛、菜、封</span></h2>
+        </div>
+        <p>所有配方均为 1.20.1 原版格式手写 JSON。已核实 1.20.1 原版不存在以干海带块为输入的烧炼配方，粗盐不会与任何原版配方冲突。</p>
+      </div>
+      <div class="recipe-grid">
+        <article class="recipe pixel-card reveal">
+          <div class="recipe-top"><h3>① 粗盐</h3><span>SMEETING · 200t</span></div>
+          <div class="recipe-flow">
+            <div class="recipe-stack">
+              <div class="r-item"><img src="assets/salt.png" alt="干海带块占位"></div>
+            </div>
+            <span class="r-arrow">→</span>
+            <div class="r-out"><img src="assets/salt.png" alt="粗盐"><span>粗盐 ×1</span></div>
+          </div>
+          <p>熔炉烧炼 <b>干海带块</b> → <b>粗盐</b>，200 tick，0.2 经验。海带块由 9 个干海带合成，所以每一撮盐都带着海风。</p>
+        </article>
+        <article class="recipe pixel-card reveal">
+          <div class="recipe-top"><h3>② 陶坛</h3><span>SHAPED · 5 CLAY</span></div>
+          <div class="recipe-flow">
+            <div class="craft-grid" aria-label="黏土球十字配方">
+              <div class="craft-cell"></div><div class="craft-cell"><img src="assets/clay_jar.png" alt="" style="opacity:.0"></div><div class="craft-cell"></div>
+              <div class="craft-cell"><span style="width:22px;height:22px;background:#b8c4d6;border:2px solid #2b2118;display:block"></span></div>
+              <div class="craft-cell"><span style="width:22px;height:22px;background:#b8c4d6;border:2px solid #2b2118;display:block"></span></div>
+              <div class="craft-cell"><span style="width:22px;height:22px;background:#b8c4d6;border:2px solid #2b2118;display:block"></span></div>
+              <div class="craft-cell"></div>
+              <div class="craft-cell"><span style="width:22px;height:22px;background:#b8c4d6;border:2px solid #2b2118;display:block"></span></div>
+              <div class="craft-cell"></div>
+            </div>
+            <span class="r-arrow">→</span>
+            <div class="r-out"><img src="assets/clay_jar.png" alt="陶坛"><span>陶坛 ×1</span></div>
+          </div>
+          <p>5 个 <b>黏土球</b> 摆成十字形，烧制一只朴素陶坛。坛子最多叠 16 个，等待装满一个又一个季节。</p>
+        </article>
+        <article class="recipe pixel-card reveal">
+          <div class="recipe-top"><h3>③ 待封坛</h3><span>SHAPELESS · 3 INGREDIENTS</span></div>
+          <div class="recipe-flow">
+            <div class="recipe-stack">
+              <div class="r-item"><img src="assets/clay_jar.png" alt="陶坛"></div><span class="plus">+</span>
+              <div class="r-item"><img src="assets/salt.png" alt="粗盐"></div><span class="plus">+</span>
+              <div class="r-item"><img src="assets/cabbage.png" alt="白菜"></div>
+            </div>
+            <span class="r-arrow">→</span>
+            <div class="r-out"><img src="assets/pending_cabbage.png" alt="待封白菜坛"><span>待封白菜坛</span></div>
+          </div>
+          <p>陶坛 + 粗盐 + 白菜（或白萝卜）无序合成。第一次右键封坛，就把主世界当天的日期写进它的 NBT。</p>
+        </article>
+      </div>
+      <div class="warn-box reveal" style="margin-top:18px">
+        <b>第一批种子从哪里来？</b> 空背包新世界破坏草、高草、蕨、大蕨，各有 <b>12.5%</b> 概率掉落白菜种子，另有独立 12.5% 概率掉落白萝卜种子。成熟作物破坏后掉落 1 个作物 + 1–4 个种子（受时运加成），不覆盖任何原版战利品表。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TECH / AUDIT ================= -->
+  <section class="section tech-section" id="tech">
+    <div class="wrap">
+      <div class="section-head on-dark reveal">
+        <div>
+          <span class="eyebrow">UNDER THE HOOD · 实现与复审计</span>
+          <h2 style="color:#ffd76a">小、干净、可以逐行核对</h2>
+        </div>
+        <p>7 个 Java 包、0 个 Mixin、0 个方块实体、0 个世界持久数据。完成实现后又做了一轮独立复审计：补图标、补 NBT 单测、加运行期自检，并重新清洁构建。</p>
+      </div>
+      <div class="tech-grid">
+        <div class="arch-card reveal">
+          <h3>架构与数据流</h3>
+          <div class="arch-flow">
+            <div class="arch-node"><div class="n-ico">M</div><div><b>TanZhong · ModInitializer</b><span>注册方块 → 物品 → 创造标签 → 种子掉落事件 → 运行期核对</span></div></div>
+            <div class="arch-down">↓</div>
+            <div class="arch-node"><div class="n-ico">R</div><div><b>ModBlocks / ModItems / ModItemGroups</b><span>2 个作物方块、16 件物品、独立标签 tanzhong:main</span></div></div>
+            <div class="arch-down">↓</div>
+            <div class="arch-node"><div class="n-ico">I</div><div><b>PendingJarItem / SealedJarItem</b><span>use() 只在服务端结算；Tooltip 只读展示进度；主副手与创造/旁观规则显式判断</span></div></div>
+            <div class="arch-down">↓</div>
+            <div class="arch-node"><div class="n-ico">L</div><div><b>RipeningRules · SealData（纯逻辑）</b><span>floorDiv(dayTime,24000) / max(0, 差值) / 三档判定 / NBT 键契约</span></div></div>
+            <div class="arch-down">↓</div>
+            <div class="arch-node"><div class="n-ico">N</div><div><b>ItemStack NBT + 主世界 dayTime</b><span>SealedDay (long, 必填) · Brine (byte, 缺省 false)</span></div></div>
+          </div>
+          <div class="audit-stats">
+            <div class="audit-stat"><b>9/9</b><span>JUnit 测试</span></div>
+            <div class="audit-stat"><b>16/16</b><span>运行期物品</span></div>
+            <div class="audit-stat"><b>4/4</b><span>运行期配方</span></div>
+            <div class="audit-stat"><b>0</b><span>Mixin / BE</span></div>
+          </div>
+        </div>
+
+        <div class="audit-card reveal">
+          <h3>独立复审计实录</h3>
+          <p class="sub">清洁构建 + 单测 + Fabric 专用服务器真实启动（headless）</p>
+          <div class="logbox"><span class="dim">$ ./gradlew clean build</span>
+<span class="ok">BUILD SUCCESSFUL</span> · tanzhong-1.0.0.jar · 38,800 bytes
+<span class="ok">RipeningRulesTest</span>  tests=6  failures=0
+<span class="ok">SealDataTest</span>       tests=3  failures=0
+
+<span class="dim">$ ./gradlew runServer  # 1.20.1 / Yarn build.10 / Fabric API 0.92.13</span>
+<span class="ok">Done (29.104s)! For help, type "help"</span>
+坛中岁月（Tan Zhong）已加载：16 件物品、2 种作物
+<span class="gold">运行期核对：物品 16/16，配方 4/4 -></span>
+  [tanzhong:clay_jar, tanzhong:coarse_salt,
+   tanzhong:pending_cabbage_jar, tanzhong:pending_radish_jar]
+<span class="dim"># 扫描原版 1.20.1 配方：无 dried_kelp_block 烧炼冲突</span>
+<span class="dim"># JSON 62/62 合法 · 中英 37/37 键一致 · 0 条 1.21+ 禁用写法</span></div>
+          <div class="adv-grid">
+            <div class="adv"><div class="a-ico">A</div><div><b>构建与单测</b><span>清洁构建成功；9 项测试覆盖阈值、概率、负时间、NBT 容错</span></div></div>
+            <div class="adv"><div class="a-ico">B</div><div><b>服务端实测</b><span>真实 1.20.1 专用服务器启动，16/16 物品、4/4 配方，无异常</span></div></div>
+            <div class="adv"><div class="a-ico">C</div><div><b>复审计修复</b><span>补全 16×16 像素图标、抽出 NBT 纯函数解析并补测试、加运行期核对日志</span></div></div>
+            <div class="adv"><div class="a-ico">D</div><div><b>合规扫描</b><span>0 Mixin / 0 方块实体 / 0 每刻 tick / 0 现实时间 / 统一 new Identifier</span></div></div>
+          </div>
+          <div class="honesty"><b>诚实说明：</b>本环境没有图形客户端，右键交互、粒子/声音、物品栏视觉等 18 项客户端实机验收如实标为「待实机」；上表列出的构建、单测、服务端加载、资源与合规检查均已真实执行。完整 22 条 AC 与复审计记录见项目内 <code>docs/ACCEPTANCE.md</code> 与白皮书 PDF。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INSTALL ================= -->
+  <section class="section" id="install">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">GET STARTED · 安装与下载</span>
+          <h2>三步把一坛岁月<span class="accent">搬进你的世界</span></h2>
+        </div>
+        <p>支持 Minecraft Java 1.20.1 / Fabric。图形界面不是必需品，但有一块耕地和一点耐心会更好。</p>
+      </div>
+      <div class="install-grid">
+        <div class="steps">
+          <div class="step pixel-card reveal">
+            <div class="num">1</div>
+            <div><h3>准备 1.20.1 Fabric 环境</h3><p>安装 Minecraft Java <b>1.20.1</b>、Fabric Loader（≥0.15.0，验证用 0.20.1）与 <b>Fabric API 0.92.13+1.20.1</b>。</p></div>
+          </div>
+          <div class="step pixel-card reveal">
+            <div class="num">2</div>
+            <div><h3>把 jar 放进 mods/</h3><p>下载 <code>tanzhong-1.0.0.jar</code>，复制到游戏目录的 <code>mods/</code> 文件夹。</p></div>
+          </div>
+          <div class="step pixel-card reveal">
+            <div class="num">3</div>
+            <div><h3>开一座新世界</h3><p>创造栏找到「坛中岁月」标签，或直接空背包打草找种子；体验从种菜到开坛的完整闭环。</p></div>
+          </div>
+          <div class="warn-box reveal">
+            <b>⚠ 1.20.1 联机提醒：</b>本模组注册了自定义物品与方块，联机时<b>客户端与服务端都必须安装同一个 jar</b>，原版客户端不能直连。开发/调试用 <code>./gradlew runServer</code> 前先在本机 <code>run/eula.txt</code> 写入 <code>eula=true</code>。
+          </div>
+        </div>
+        <div>
+          <div class="code-card reveal">
+            <div class="code-head"><span>QUICK START · TERMINAL</span><button type="button" id="copyBuild">COPY</button></div>
+            <div class="code-block" id="buildCode"><span class="c"># 需要 JDK 17</span>
+export JAVA_HOME=/path/to/jdk17
+
+<span class="c"># 清洁构建（产物 build/libs/tanzhong-1.0.0.jar）</span>
+./gradlew clean build
+
+<span class="c"># 运行 9 项单元测试</span>
+./gradlew test
+
+<span class="c"># 本地开服冒烟（先写 run/eula.txt）</span>
+./gradlew runServer</div>
+          </div>
+          <div class="download-row reveal">
+            <a class="dl-btn" href="downloads/tanzhong-1.0.0.jar" download><img src="assets/icon.png" alt=""><span>下载模组 JAR<small>tanzhong-1.0.0.jar · 38.8 KB</small></span></a>
+            <a class="dl-btn" href="downloads/tanzhong-guide.pdf" target="_blank" rel="noopener"><span><span class="pdf-ico">PDF</span> 项目白皮书 PDF<small>专业版 · 规则 / 架构 / 验收</small></span></a>
+          </div>
+          <p style="margin:14px 0 0;font-size:12px;color:var(--muted);line-height:1.7">技术栈：Minecraft 1.20.1 · Yarn 1.20.1+build.10 · Fabric Loader 0.20.1 · Fabric API 0.92.13+1.20.1 · Fabric Loom 1.10.5 · Gradle Wrapper 8.14.6 · JDK 17。许可 MIT。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="grass-strip"></div>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><img src="assets/icon.png" alt="坛中岁月图标"><span>坛中岁月 · Tan Zhong<small>PICKLE THE TIME · FABRIC 1.20.1</small></span></div>
+        <p style="max-width:420px;color:#b9cdbd;font-size:13.5px;line-height:1.8;margin:14px 0 0">把时间封进坛里，等它慢慢变成传家宝。<br>种子、盐、陶坛、老卤，还有一点耐心——齐了。</p>
+      </div>
+      <div class="foot-links" aria-label="页脚导航">
+        <a href="#features">设计特色</a><a href="#simulator">开坛模拟器</a><a href="#inventory">物品图鉴</a>
+        <a href="#rules">熟成规则</a><a href="#recipes">配方</a><a href="#tech">复审计</a><a href="#install">安装</a>
+        <a href="downloads/tanzhong-1.0.0.jar" download>下载 JAR</a><a href="downloads/tanzhong-guide.pdf" target="_blank" rel="noopener">白皮书 PDF</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 坛中岁月 · Tan Zhong v1.0.0 · MIT</span>
+      <span>FABRIC 1.20.1 · NOT AN OFFICIAL MINECRAFT PRODUCT</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- reveal on scroll ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold: .08, rootMargin: '0px 0px -30px 0px'});
+    revealEls.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 55 + 'ms'; io.observe(el); });
+  } else { revealEls.forEach(el => el.classList.add('in')); }
+
+  /* ---------- simulator ---------- */
+  const state = { veg: 'cabbage', sealed: false, opened: false };
+  const els = {
+    jar: document.getElementById('simJar'),
+    jarStage: document.getElementById('jarStage'),
+    stateLabel: document.getElementById('simStateLabel'),
+    title: document.getElementById('simTitle'),
+    sub: document.getElementById('simSub'),
+    days: document.getElementById('days'),
+    dayChip: document.getElementById('dayChip'),
+    brine: document.getElementById('brine'),
+    sealBtn: document.getElementById('sealBtn'),
+    openBtn: document.getElementById('openBtn'),
+    resultImg: document.getElementById('resultImg'),
+    resultBadge: document.getElementById('resultBadge'),
+    resultTitle: document.getElementById('resultTitle'),
+    resultMsg: document.getElementById('resultMsg'),
+    resultMeta: document.getElementById('resultMeta'),
+    ruleUnder: document.getElementById('ruleUnder'),
+    ruleBasic: document.getElementById('ruleBasic'),
+    ruleOverdue: document.getElementById('ruleOverdue')
+  };
+  const VEG = {
+    cabbage: { label:'白菜坛', pending:'assets/pending_cabbage.png', sealed:'assets/sealed_cabbage.png', basic:'assets/pickled_cabbage.png', aged:'assets/aged_cabbage.png', basicName:'酸菜', agedName:'陈年酸菜', brine:'assets/old_brine.png' },
+    radish:  { label:'萝卜坛', pending:'assets/pending_radish.png',  sealed:'assets/sealed_radish.png',  basic:'assets/pickled_radish.png',  aged:'assets/aged_radish.png',  basicName:'泡萝卜', agedName:'陈年泡萝卜', brine:'assets/old_brine.png' }
+  };
+  function fresh(){ return els.brine.checked ? 2 : 3; }
+  function overdue(){ return els.brine.checked ? 4 : 5; }
+  function chance(){ return els.brine.checked ? 0.60 : 0.35; }
+  function updateRules(){
+    const f = fresh(), o = overdue();
+    els.ruleUnder.textContent = '0–' + (f-1) + ' 天';
+    els.ruleBasic.textContent = f + '–' + (o-1) + ' 天';
+    els.ruleOverdue.textContent = '≥' + o + ' 天 · ' + Math.round(chance()*100) + '%';
+  }
+  function updateJar(){
+    const v = VEG[state.veg];
+    if(!state.sealed){ els.jar.src = v.pending; els.stateLabel.textContent = '未封坛'; els.title.textContent = '待封的' + v.label; els.sub.textContent = '先点一下「封坛」写入今天的日期，再拖时间开坛。模拟中封坛日为第 0 天。'; }
+    else if(!state.opened){ els.jar.src = v.sealed; els.stateLabel.textContent = '封坛中'; els.title.textContent = '封坛' + v.label.replace('坛',''); els.sub.textContent = '封坛日：第 0 天。拖动时间，决定要不要在副手放一坛老卤，然后开坛。'; }
+  }
+  function resetResult(){
+    els.resultBadge.className = 'result-badge under';
+    els.resultBadge.textContent = 'WAITING';
+    els.resultTitle.textContent = state.sealed ? '坛子封好了，等一个开坛的日子' : '坛子还没封上呢';
+    els.resultImg.src = state.sealed ? VEG[state.veg].sealed : VEG[state.veg].pending;
+    els.resultMsg.textContent = state.sealed ? '// 拖动时间并点击「开坛」，看看会开出什么。' : '// 点击「封坛」开始，然后拖动时间并开坛。';
+    els.resultMeta.textContent = '模拟规则与 RipeningRules.java 完全一致：普通 3 天正好 / 5 天超时；老卤 2 天正好 / 4 天超时。';
+  }
+  function setDaysValue(){
+    const d = Number(els.days.value);
+    els.dayChip.textContent = '已过 ' + d + ' 天';
+    if(state.sealed && state.opened){ resetResult(); state.opened = false; updateJar(); }
+    if(state.sealed && !state.opened){
+      const f = fresh(), o = overdue();
+      if(d < f) { els.resultBadge.textContent='UNDER'; els.resultBadge.className='result-badge under'; els.resultTitle.textContent='还在慢慢入味…'; els.resultImg.src=VEG[state.veg].pending; els.resultMsg.textContent='// 还要再等 ' + (f-d) + ' 天才正好。'; }
+      else if(d < o) { els.resultBadge.textContent='READY'; els.resultBadge.className='result-badge basic'; els.resultTitle.textContent='正可开坛！'; els.resultImg.src=VEG[state.veg].sealed; els.resultMsg.textContent='// 已过 ' + d + ' 天，正好在窗口内。'; }
+      else { els.resultBadge.textContent='OVERDUE'; els.resultBadge.className='result-badge aged'; els.resultTitle.textContent='已超时，可能开出陈年！'; els.resultImg.src=VEG[state.veg].sealed; els.resultMsg.textContent='// 每次开坛有 ' + Math.round(chance()*100) + '% 概率陈年并留下老卤。'; }
+    }
+    updateRules();
+  }
+  function seal(){
+    state.sealed = true; state.opened = false;
+    els.days.value = 0; els.openBtn.disabled = false; els.sealBtn.textContent = '① 重新封坛（第 0 天）';
+    els.jarStage.classList.remove('shake','pop'); void els.jarStage.offsetWidth; els.jarStage.classList.add('shake');
+    updateJar(); setDaysValue(); resetResult();
+    els.resultBadge.textContent = 'SEALED'; els.resultBadge.className = 'result-badge basic';
+    els.resultTitle.textContent = '封坛完成 · 第 0 天';
+    els.resultImg.src = VEG[state.veg].sealed;
+    els.resultMsg.textContent = '> 已封坛：第 0 天，静候时光';
+    els.resultMeta.textContent = (els.brine.checked ? '老卤引子已加入：2 天正好，4 天超时，陈年率 60%。' : '普通封坛：3 天正好，5 天超时，陈年率 35%。') + ' 拖动时间看看进度。';
+  }
+  function openJar(){
+    if(!state.sealed) return;
+    const d = Number(els.days.value), v = VEG[state.veg];
+    const f = fresh(), o = overdue(), p = chance();
+    state.opened = true;
+    let badge, badgeClass, title, img, msg, meta;
+    if(d < f){
+      badge='UNDER'; badgeClass='under';
+      title = '火候未到 · 半成品渍物';
+      img = 'assets/half_pickled.png';
+      msg = '> 开坛：火候未到，得到半成品渍物（已过 ' + d + ' 天）';
+      meta = '已过 ' + d + ' 天，还需 ' + (f-d) + ' 天才正好；封坛渍物恰好消耗 1 个，得到 1 个半成品渍物。';
+    } else if(d < o){
+      badge='READY'; badgeClass='basic';
+      title = '正好！得到 ' + v.basicName;
+      img = v.basic;
+      msg = '> 开坛：正好！得到基础渍物（已过 ' + d + ' 天）';
+      meta = '已过 ' + d + ' 天，落在正好窗口（' + f + '–' + (o-1) + ' 天）。这次没有掷随机数。';
+    } else {
+      const roll = Math.random();
+      const aged = roll < p;
+      badge = aged ? 'AGED' : 'READY'; badgeClass = aged ? 'aged' : 'basic';
+      title = aged ? '陈香扑鼻！' + v.agedName + ' + 老卤' : '超时未陈年 · 得到 ' + v.basicName;
+      img = aged ? v.aged : v.basic;
+      msg = aged
+        ? '> 开坛：陈香扑鼻！得到陈年渍物与老卤（已过 ' + d + ' 天）'
+        : '> 开坛：超时但未陈年，得到基础渍物（已过 ' + d + ' 天）';
+      meta = '已过 ' + d + ' 天，超时档位掷出 roll = ' + roll.toFixed(3) + '，阈值 ' + p.toFixed(2) + ' → ' + (aged ? '陈年成功，额外获得 1 个老卤。' : '未陈年（roll ≥ ' + p.toFixed(2) + '），只得到基础渍物。');
+      if(aged){
+        els.resultImg.src = v.aged;
+        els.resultTitle.textContent = title;
+        els.resultBadge.textContent = badge; els.resultBadge.className = 'result-badge ' + badgeClass;
+        els.resultMsg.textContent = msg; els.resultMeta.textContent = meta;
+        els.jarStage.classList.remove('shake','pop'); void els.jarStage.offsetWidth; els.jarStage.classList.add('pop');
+        return;
+      }
+    }
+    els.resultImg.src = img;
+    els.resultTitle.textContent = title;
+    els.resultBadge.textContent = badge; els.resultBadge.className = 'result-badge ' + badgeClass;
+    els.resultMsg.textContent = msg; els.resultMeta.textContent = meta;
+    els.jarStage.classList.remove('shake','pop'); void els.jarStage.offsetWidth; els.jarStage.classList.add('pop');
+  }
+  document.querySelectorAll('.seg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); state.veg = btn.dataset.veg; state.opened = false;
+      updateJar(); setDaysValue(); resetResult();
+    });
+  });
+  els.days.addEventListener('input', setDaysValue);
+  els.brine.addEventListener('change', () => { updateRules(); if(state.sealed && !state.opened) setDaysValue(); });
+  els.sealBtn.addEventListener('click', seal);
+  els.openBtn.addEventListener('click', openJar);
+  updateRules(); updateJar(); setDaysValue();
+
+  /* ---------- inventory ---------- */
+  const ITEMS = [
+    { id:'coarse_salt', name:'粗盐', img:'assets/salt.png', desc:'干海带块烧炼 200 tick 得到。咸味的起点，每坛只需一撮。', stack:'64', type:'材料', extra:'熔炼 · 200t / 0.2 经验' },
+    { id:'clay_jar', name:'陶坛', img:'assets/clay_jar.png', desc:'5 个黏土球十字合成；可堆叠 16 个，用来承载接下来的时间。', stack:'16', type:'容器材料', extra:'十字有序合成' },
+    { id:'cabbage_seeds', name:'白菜种子', img:'assets/cabbage_seeds.png', desc:'破坏草、高草、蕨时 12.5% 掉落；种在耕地上，经历 4 个生长阶段。', stack:'64', type:'作物种子', extra:'草类 12.5% 掉落' },
+    { id:'radish_seeds', name:'白萝卜种子', img:'assets/radish_seeds.png', desc:'与白菜种子独立掉落（各 12.5%）；种下后同样是 age 0–3 四阶段。', stack:'64', type:'作物种子', extra:'草类 12.5% 掉落' },
+    { id:'cabbage', name:'白菜', img:'assets/cabbage.png', desc:'成熟可收获 1 个，并可回收 1–4 个种子。生吃恢复 2 饥饿 / 0.2 饱和，也是封坛主料。', stack:'64', type:'食物 / 材料', extra:'饥饿 2 · 饱和 0.2' },
+    { id:'white_radish', name:'白萝卜', img:'assets/radish.png', desc:'清脆爽口的根茎；生吃恢复 2 饥饿 / 0.2 饱和，也可与盐、陶坛合成待封萝卜坛。', stack:'64', type:'食物 / 材料', extra:'饥饿 2 · 饱和 0.2' },
+    { id:'old_brine', name:'老卤', img:'assets/old_brine.png', desc:'陈年开坛的馈赠。主手封坛时放副手：熟成提前 1 天，陈年率 35% → 60%；不可堆叠、不可食用。', stack:'1', type:'引子 / 不可堆叠', extra:'陈年率 +25% · 熟成 −1 天' },
+    { id:'half_pickled', name:'半成品渍物', img:'assets/half_pickled.png', desc:'开坛太早的产物。还能垫垫肚子（2 饥饿 / 0.2 饱和），但不能再封坛，也不是任何配方材料。', stack:'64', type:'食物', extra:'无效果 · 不可再封坛' },
+    { id:'pickled_cabbage', name:'酸菜', img:'assets/pickled_cabbage.png', desc:'普通封坛 3–4 天或老卤封坛 2–3 天开坛的基础渍物。吃下恢复 5 饥饿 / 0.6 饱和，并获得速度 I 10 秒。', stack:'64', type:'食物', extra:'速度 I · 200t' },
+    { id:'pickled_radish', name:'泡萝卜', img:'assets/pickled_radish.png', desc:'白萝卜正好熟成的模样。恢复 4 饥饿 / 0.5 饱和，并获得急迫 I 8 秒。', stack:'64', type:'食物', extra:'急迫 I · 160t' },
+    { id:'aged_pickled_cabbage', name:'陈年酸菜', img:'assets/aged_cabbage.png', desc:'超时档位按概率开出的陈年珍味。恢复 7 饥饿 / 0.8 饱和，速度 I 15 秒；不可堆叠。', stack:'1', type:'陈年渍物', extra:'速度 I · 300t' },
+    { id:'aged_pickled_radish', name:'陈年泡萝卜', img:'assets/aged_radish.png', desc:'陈年泡萝卜：恢复 6 饥饿 / 0.7 饱和，获得急迫 I 15 秒；开坛时还会额外返还 1 个老卤。', stack:'1', type:'陈年渍物', extra:'急迫 I · 300t' },
+    { id:'sealed_cabbage_jar', name:'封坛白菜', img:'assets/sealed_cabbage.png', desc:'右键开坛。NBT 记录封坛日与是否使用老卤；提示只读显示进度，坏 NBT 不结算不消耗。', stack:'1', type:'封坛渍物 · 带 NBT', extra:'SealedDay · Brine' },
+    { id:'sealed_radish_jar', name:'封坛萝卜', img:'assets/sealed_radish.png', desc:'封坛萝卜同样 maxCount 1，放入箱子、漏斗、展示框或死亡掉落后 NBT 都会保留。', stack:'1', type:'封坛渍物 · 带 NBT', extra:'SealedDay · Brine' },
+    { id:'pending_cabbage_jar', name:'待封白菜坛', img:'assets/pending_cabbage.png', desc:'右键封坛写入主世界日；手持多个只封 1 个。主手封坛时若副手拿着老卤，会自动作为引子。', stack:'16', type:'可堆叠', extra:'右键 → 封坛白菜' },
+    { id:'pending_radish_jar', name:'待封萝卜坛', img:'assets/pending_radish.png', desc:'陶坛 + 粗盐 + 白萝卜无序合成。封坛后按主世界游戏日熟成，2–4 天后回来看看。', stack:'16', type:'可堆叠', extra:'右键 → 封坛萝卜' }
+  ];
+  const grid = document.getElementById('invGrid');
+  const tipImg = document.getElementById('tipImg'), tipName = document.getElementById('tipName'), tipId = document.getElementById('tipId'), tipDesc = document.getElementById('tipDesc'), tipMeta = document.getElementById('tipMeta'), itemFacts = document.getElementById('itemFacts');
+  function showItem(i){
+    const it = ITEMS[i];
+    document.querySelectorAll('.slot').forEach((s, idx) => s.classList.toggle('selected', idx === i));
+    tipImg.src = it.img; tipImg.alt = it.name + ' 像素图标';
+    tipName.textContent = it.name;
+    tipId.textContent = 'tanzhong:' + it.id;
+    tipDesc.textContent = it.desc;
+    tipMeta.innerHTML = '<span class="chip">maxCount ' + it.stack + '</span><span class="chip">' + it.type + '</span>';
+    itemFacts.innerHTML = '<div class="fact"><b>KEY FACTS</b><span>' + it.extra + '</span></div><div class="fact"><b>在闭环里</b><span>' + (it.id.includes('sealed') ? '等待游戏日，右键一次性结算' : it.id.includes('pending') ? '封坛 → 写入 SealedDay' : it.id.includes('aged') ? '超时陈年产出 + 老卤' : it.id === 'old_brine' ? '副手作引子，代际传承' : it.id.includes('pickled') ? '开坛即食，短时增益' : it.id.includes('seeds') ? '破坏草类获得，种出作物' : it.id === 'cabbage' || it.id === 'white_radish' ? '合成待封坛 / 直接生吃' : it.id === 'clay_jar' ? '合成待封坛的容器' : it.id === 'coarse_salt' ? '烧炼干海带块' : '开坛未熟的产物') + '</span></div>';
+  }
+  ITEMS.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'slot'; b.setAttribute('aria-label', it.name);
+    b.innerHTML = '<img src="' + it.img + '" alt="" loading="lazy">';
+    b.addEventListener('click', () => showItem(i));
+    grid.appendChild(b);
+  });
+  showItem(12);
+
+  /* ---------- copy build command ---------- */
+  const copyBtn = document.getElementById('copyBuild');
+  if(copyBtn){
+    copyBtn.addEventListener('click', async () => {
+      const text = document.getElementById('buildCode').innerText;
+      try { await navigator.clipboard.writeText(text); copyBtn.textContent = 'COPIED ✓'; }
+      catch(e){ copyBtn.textContent = 'SELECT & COPY'; }
+      setTimeout(() => { copyBtn.textContent = 'COPY'; }, 1800);
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "tanzhong",
+  "version": "${version}",
+  "name": "坛中岁月",
+  "description": "把时间当成一味食材：种菜、加盐封坛、等上几个游戏日再开坛，用老卤把家常渍物养成传家宝。",
+  "authors": [
+    "Tan Zhong Team"
+  ],
+  "license": "MIT",
+  "icon": "assets/tanzhong/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.tanzhong.TanZhong"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

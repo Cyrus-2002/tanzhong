@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tanzhong:clay_jar"
+    },
+    {
+      "item": "tanzhong:coarse_salt"
+    },
+    {
+      "item": "tanzhong:cabbage"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "tanzhong:pending_cabbage_jar"
+  }
+}
